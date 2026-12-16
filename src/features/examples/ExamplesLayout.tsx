@@ -86,7 +86,6 @@ export default function ExamplesLayout() {
                 component={Link}
                 to={tab.path}
                 disabled={disabled}
-                sx={{ minWidth: { sm: 0, md: 120 }, px: 2 }}
               />
             );
           })}
