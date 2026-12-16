@@ -41,6 +41,53 @@ test.describe('Migration parity suite (Milestones 2-5)', () => {
     });
   }
 
+  test('renders /about hero, getting started, releases, and action links', async ({
+    page
+  }) => {
+    await page.goto('/about');
+    await expect(
+      page.getByRole('heading', { level: 1, name: /react material starter/i })
+    ).toBeVisible();
+    await expect(page.getByTestId('about-get-started')).toContainText(
+      'npm run dev'
+    );
+    await expect(page.getByTestId('about-contributors')).toContainText(
+      'Contributors'
+    );
+
+    const actions = page.getByTestId('about-actions');
+    await actions.getByRole('link', { name: /features/i }).click();
+    await expect(page).toHaveURL(/\/feature-list$/);
+
+    await page.goto('/about');
+    await actions.getByRole('link', { name: /change theme/i }).click();
+    await expect(page).toHaveURL(/\/settings$/);
+  });
+
+  test('renders /feature-list with all 13 React stack cards and version badges', async ({
+    page
+  }) => {
+    await page.goto('/feature-list');
+    await expect(
+      page.getByRole('heading', { level: 1, name: /features/i })
+    ).toBeVisible();
+
+    const cards = page.locator('[data-testid^="feature-card-"]');
+    await expect(cards).toHaveCount(13);
+    await expect(page.getByTestId('feature-version-react')).toContainText(
+      '19.3.1'
+    );
+    await expect(page.getByTestId('feature-version-mui')).toContainText(
+      '9.6.0'
+    );
+    await expect(page.getByTestId('feature-version-vite')).toContainText(
+      '8.4.4'
+    );
+    await expect(page.getByTestId('feature-version-playwright')).toContainText(
+      '1.66.0'
+    );
+  });
+
   test('guards /examples/authenticated until signed in and persists ANMS-AUTH', async ({
     page
   }) => {
@@ -57,7 +104,7 @@ test.describe('Migration parity suite (Milestones 2-5)', () => {
     await expect(page).toHaveURL(/\/examples\/authenticated$/);
   });
 
-  test('switches themes and persists ANMS-SETTINGS across reload', async ({
+  test('switches themes, toggles settings controls, and persists ANMS-SETTINGS across reload', async ({
     page
   }) => {
     await page.goto('/settings');
@@ -70,11 +117,20 @@ test.describe('Migration parity suite (Milestones 2-5)', () => {
       );
     }
 
+    await page.getByRole('switch', { name: /auto night mode/i }).click();
+    await page.getByRole('switch', { name: /sticky header/i }).click();
+    await page.getByRole('switch', { name: /whole page transition/i }).click();
+    await page.getByRole('switch', { name: /elements slide up/i }).click();
+
     await page.reload();
     const persisted = await page.evaluate(() =>
       window.localStorage.getItem('ANMS-SETTINGS')
     );
     expect(persisted).toContain('NATURE-THEME');
+    expect(persisted).toContain('"autoNightMode":true');
+    expect(persisted).toContain('"stickyHeader":false');
+    expect(persisted).toContain('"pageAnimations":false');
+    expect(persisted).toContain('"elementsAnimations":false');
   });
 
   test('toggles RTL direction for Hebrew and Arabic locales', async ({

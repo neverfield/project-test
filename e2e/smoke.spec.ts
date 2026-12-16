@@ -54,7 +54,33 @@ test.describe('Production build smoke harness', () => {
     expect(html).not.toContain('google-analytics.com');
   });
 
-  test('persists ANMS-SETTINGS and ANMS-AUTH across reload and toggles RTL', async ({
+  test('renders /about sections and navigates to /feature-list with React stack cards', async ({
+    page
+  }) => {
+    await page.goto('/about');
+    await expect(page.getByTestId('about-get-started')).toBeVisible();
+    await expect(page.getByTestId('about-follow-releases')).toBeVisible();
+    await expect(page.getByTestId('about-contributors')).toBeVisible();
+
+    const releaseImg = page.getByAltText('Release Butler tweet example');
+    await expect(releaseImg).toBeVisible();
+    const naturalWidth = await releaseImg.evaluate(
+      (img: HTMLImageElement) => img.naturalWidth
+    );
+    expect(naturalWidth).toBeGreaterThan(0);
+
+    await page
+      .getByTestId('about-actions')
+      .getByRole('link', { name: /features/i })
+      .click();
+    await expect(page).toHaveURL(/\/feature-list$/);
+    await expect(page.getByTestId('feature-card-react')).toBeVisible();
+    await expect(page.getByTestId('feature-card-mui')).toBeVisible();
+    await expect(page.getByTestId('feature-card-vite')).toBeVisible();
+    await expect(page.getByTestId('feature-card-redux-toolkit')).toBeVisible();
+  });
+
+  test('persists ANMS-SETTINGS and ANMS-AUTH across reload and toggles RTL and switches', async ({
     page
   }) => {
     await page.goto('/settings');
@@ -63,6 +89,19 @@ test.describe('Production build smoke harness', () => {
     await expect(page.locator('[data-theme]')).toHaveAttribute(
       'data-theme',
       'black-theme'
+    );
+
+    await page.getByRole('switch', { name: /sticky header/i }).click();
+    await expect(page.getByTestId('app-shell')).toHaveAttribute(
+      'data-sticky-header',
+      'false'
+    );
+
+    await page.getByRole('switch', { name: /whole page transition/i }).click();
+    await page.getByRole('switch', { name: /elements slide up/i }).click();
+    await expect(page.locator('[data-route-animations]')).toHaveAttribute(
+      'data-route-animations',
+      'NONE'
     );
 
     await page.getByLabel(/language/i).click();
@@ -77,6 +116,14 @@ test.describe('Production build smoke harness', () => {
       'black-theme'
     );
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await expect(page.getByTestId('app-shell')).toHaveAttribute(
+      'data-sticky-header',
+      'false'
+    );
+    await expect(page.locator('[data-route-animations]')).toHaveAttribute(
+      'data-route-animations',
+      'NONE'
+    );
 
     const persisted = await page.evaluate(() => ({
       settings: window.localStorage.getItem('ANMS-SETTINGS'),
@@ -84,6 +131,9 @@ test.describe('Production build smoke harness', () => {
     }));
     expect(persisted.settings).toContain('BLACK-THEME');
     expect(persisted.settings).toContain('"he"');
+    expect(persisted.settings).toContain('"stickyHeader":false');
+    expect(persisted.settings).toContain('"pageAnimations":false');
+    expect(persisted.settings).toContain('"elementsAnimations":false');
     expect(persisted.auth).toBe(JSON.stringify({ isAuthenticated: true }));
   });
 });

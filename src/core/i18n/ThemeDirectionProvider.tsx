@@ -4,8 +4,11 @@ import { ThemeProvider } from '@mui/material/styles';
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAppSelector } from '../store/hooks';
+import { computeRouteAnimationType } from '../animations/routeAnimations';
 import {
   selectEffectiveTheme,
+  selectElementsAnimations,
+  selectPageAnimations,
   selectSettingsLanguage
 } from '../settings/settingsSlice';
 import { createAppTheme } from '../theme/themes';
@@ -20,6 +23,12 @@ export function ThemeDirectionProvider({
 }: ThemeDirectionProviderProps) {
   const effectiveTheme = useAppSelector(selectEffectiveTheme);
   const language = useAppSelector(selectSettingsLanguage);
+  const pageAnimations = useAppSelector(selectPageAnimations);
+  const elementsAnimations = useAppSelector(selectElementsAnimations);
+  const routeAnimationType = computeRouteAnimationType(
+    pageAnimations,
+    elementsAnimations
+  );
   const { i18n } = useTranslation();
 
   const direction = getDirectionForLanguage(language);
@@ -50,6 +59,9 @@ export function ThemeDirectionProvider({
         <div
           className={`theme-wrapper ${effectiveTheme}`}
           data-theme={effectiveTheme}
+          data-route-animations={routeAnimationType}
+          data-page-animations={String(pageAnimations)}
+          data-elements-animations={String(elementsAnimations)}
           dir={direction}
           style={{
             minHeight: '100vh',
