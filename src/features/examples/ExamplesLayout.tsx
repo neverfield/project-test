@@ -1,15 +1,27 @@
-import { Box, CircularProgress, Container, Tab, Tabs } from '@mui/material';
+import {
+  Box,
+  CircularProgress,
+  Container,
+  FormControl,
+  MenuItem,
+  Select,
+  Tab,
+  Tabs,
+  type SelectChangeEvent
+} from '@mui/material';
 import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, Outlet, useLocation } from 'react-router';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router';
 import { selectIsAuthenticated } from '../../core/auth/authSlice';
 import { useAppSelector } from '../../core/store/hooks';
 
-const EXAMPLE_TABS: ReadonlyArray<{
+interface ExampleTabItem {
   path: string;
   labelKey: string;
   requiresAuth?: boolean;
-}> = [
+}
+
+const EXAMPLE_TABS: ReadonlyArray<ExampleTabItem> = [
   { path: '/examples/todos', labelKey: 'anms.examples.menu.todos' },
   { path: '/examples/stock-market', labelKey: 'anms.examples.menu.stocks' },
   { path: '/examples/theming', labelKey: 'anms.examples.menu.theming' },
@@ -34,6 +46,7 @@ const EXAMPLE_TABS: ReadonlyArray<{
 export default function ExamplesLayout() {
   const { t } = useTranslation(['examples', 'main']);
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
 
   const activeTab =
@@ -41,9 +54,22 @@ export default function ExamplesLayout() {
       (tab) => pathname === tab.path || pathname.startsWith(`${tab.path}/`)
     )?.path ?? false;
 
+  const handleMobileNavChange = (event: SelectChangeEvent) => {
+    void navigate(event.target.value);
+  };
+
   return (
-    <Container maxWidth="lg">
-      <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}>
+    <Container maxWidth="lg" data-testid="examples-layout">
+      <Box
+        component="nav"
+        aria-label={t('anms.examples.title')}
+        sx={{
+          display: { xs: 'none', sm: 'block' },
+          borderBottom: 1,
+          borderColor: 'divider',
+          mb: 3
+        }}
+      >
         <Tabs
           value={activeTab}
           variant="scrollable"
@@ -60,10 +86,41 @@ export default function ExamplesLayout() {
                 component={Link}
                 to={tab.path}
                 disabled={disabled}
+                sx={{ minWidth: { sm: 0, md: 120 }, px: 2 }}
               />
             );
           })}
         </Tabs>
+      </Box>
+
+      <Box
+        component="nav"
+        aria-label={`${t('anms.examples.title')} mobile navigation`}
+        sx={{
+          display: { xs: 'flex', sm: 'none' },
+          justifyContent: 'center',
+          mb: 3
+        }}
+      >
+        <FormControl fullWidth size="small" sx={{ maxWidth: 320 }}>
+          <Select
+            value={activeTab || '/examples/todos'}
+            onChange={handleMobileNavChange}
+            inputProps={{
+              'aria-label': t('anms.examples.title'),
+              'data-testid': 'examples-mobile-nav'
+            }}
+          >
+            {EXAMPLE_TABS.map((tab) => {
+              const disabled = Boolean(tab.requiresAuth) && !isAuthenticated;
+              return (
+                <MenuItem key={tab.path} value={tab.path} disabled={disabled}>
+                  {t(tab.labelKey)}
+                </MenuItem>
+              );
+            })}
+          </Select>
+        </FormControl>
       </Box>
 
       <Suspense

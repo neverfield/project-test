@@ -149,4 +149,118 @@ test.describe('Migration parity suite (Milestones 2-5)', () => {
     await page.getByRole('option', { name: /english/i }).click();
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
   });
+
+  test('navigates /examples sub-navigation tabs and gates Auth tab on login', async ({
+    page
+  }) => {
+    await page.goto('/examples');
+    await expect(page).toHaveURL(/\/examples\/todos$/);
+
+    const tabs = page.getByRole('tab');
+    await expect(tabs).toHaveCount(9);
+    await expect(page.getByRole('tab', { name: 'Auth' })).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
+
+    await page.getByRole('tab', { name: 'Stocks' }).click();
+    await expect(page).toHaveURL(/\/examples\/stock-market$/);
+
+    await page.getByRole('button', { name: /sign in|login/i }).click();
+    await expect(page.getByRole('tab', { name: 'Auth' })).not.toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
+  });
+
+  test('manages todos CRUD, filtering, snackbar notifications, and ANMS-EXAMPLES.TODOS persistence', async ({
+    page
+  }) => {
+    await page.goto('/examples/todos');
+    await expect(page.getByTestId('todo-item')).toHaveCount(3);
+    await expect(page.getByTestId('todos-filter-info')).toContainText(
+      'Displaying 3 todos'
+    );
+
+    const input = page.getByPlaceholder('I am going to...');
+    await input.fill('Port todos example');
+    await page.getByRole('button', { name: 'Add new todo' }).click();
+
+    await expect(page.getByTestId('todo-item')).toHaveCount(4);
+    await expect(page.getByTestId('todo-item').first()).toContainText(
+      'Port todos example'
+    );
+    await expect(page.getByTestId('notification-snackbar')).toContainText(
+      'Port todos example added'
+    );
+
+    await page
+      .getByTestId('todos-list')
+      .getByText('Port todos example')
+      .click();
+    await expect(page.getByTestId('todos-undo-snackbar')).toContainText(
+      'Toggled Port todos example to Done'
+    );
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect(
+      page.getByRole('checkbox', { name: 'Port todos example' })
+    ).not.toBeChecked();
+
+    await page.getByTestId('todos-filter-button').click();
+    await page.getByTestId('todos-filter-done').click();
+    await expect(page.getByTestId('todo-item')).toHaveCount(1);
+    await expect(page.getByTestId('todos-filter-info')).toContainText(
+      'Displaying one todo'
+    );
+
+    await page.getByTestId('todos-filter-button').click();
+    await page.getByTestId('todos-filter-active').click();
+    await expect(page.getByTestId('todo-item')).toHaveCount(3);
+
+    await page.getByRole('button', { name: 'Remove done todos' }).click();
+    await expect(
+      page.getByRole('button', { name: 'Remove done todos' })
+    ).toBeDisabled();
+
+    await page.reload();
+    await expect(page.getByTestId('todo-item')).toHaveCount(3);
+    await expect(page.getByTestId('todo-item').first()).toContainText(
+      'Port todos example'
+    );
+
+    const persisted = await page.evaluate(() =>
+      window.localStorage.getItem('ANMS-EXAMPLES.TODOS')
+    );
+    expect(persisted).toContain('Port todos example');
+    expect(persisted).toContain('"filter":"ACTIVE"');
+  });
+
+  test('looks up stock quotes, renders error state, and persists ANMS-EXAMPLES.STOCKS across reload', async ({
+    page
+  }) => {
+    await page.goto('/examples/stock-market');
+    await expect(page.getByTestId('stock-title')).toContainText('GOOGL');
+    await expect(page.getByTestId('stock-title')).toContainText('124 USD');
+    await expect(page.getByTestId('stock-exchange')).toContainText('Nasdaq');
+
+    const input = page.getByTestId('stock-symbol-input');
+    await input.fill('');
+    await expect(page.getByTestId('stock-error-state')).toContainText(
+      'not found'
+    );
+
+    await input.fill('NVDA');
+    await expect(page.getByTestId('stock-title')).toContainText('NVDA');
+    await expect(page.getByTestId('stock-title')).toContainText('124 USD');
+    await expect(page.getByTestId('stock-change')).toContainText('1 (0.81%)');
+
+    await page.reload();
+    await expect(page.getByTestId('stock-symbol-input')).toHaveValue('NVDA');
+    await expect(page.getByTestId('stock-title')).toContainText('NVDA');
+
+    const persisted = await page.evaluate(() =>
+      window.localStorage.getItem('ANMS-EXAMPLES.STOCKS')
+    );
+    expect(persisted).toBe(JSON.stringify({ symbol: 'NVDA' }));
+  });
 });

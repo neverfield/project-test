@@ -1,5 +1,24 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import {
+  examplesReducer,
+  type ExamplesState
+} from '../../features/examples/examplesReducer';
+import {
+  createStockMarketMiddleware,
+  DEFAULT_STOCK_DEBOUNCE_MS
+} from '../../features/examples/stock-market/stockMarketMiddleware';
+import type { StockMarketService } from '../../features/examples/stock-market/stockMarketService';
+import {
+  stockMarketInitialState,
+  type StockMarketState
+} from '../../features/examples/stock-market/stockMarketSlice';
+import {
+  isTodosFilter,
+  todosInitialState,
+  type Todo,
+  type TodosState
+} from '../../features/examples/todos/todosSlice';
+import {
   authInitialState,
   authReducer,
   type AuthState
@@ -23,7 +42,8 @@ import { createPersistenceMiddleware } from './persistenceMiddleware';
 export const rootReducer = combineReducers({
   auth: authReducer,
   settings: settingsReducer,
-  notifications: notificationsReducer
+  notifications: notificationsReducer,
+  examples: examplesReducer
 });
 
 export type RootState = ReturnType<typeof rootReducer>;
@@ -83,6 +103,53 @@ function hydrateSettingsState(raw: unknown): SettingsState {
   };
 }
 
+function isTodoItem(value: unknown): value is Todo {
+  return (
+    isRecord(value) &&
+    typeof value.id === 'string' &&
+    typeof value.name === 'string' &&
+    typeof value.done === 'boolean'
+  );
+}
+
+function hydrateTodosState(raw: unknown): TodosState {
+  if (!isRecord(raw)) {
+    return todosInitialState;
+  }
+
+  const items = Array.isArray(raw.items)
+    ? raw.items.filter(isTodoItem)
+    : todosInitialState.items;
+  const filter = isTodosFilter(raw.filter)
+    ? raw.filter
+    : todosInitialState.filter;
+
+  return { items, filter };
+}
+
+function hydrateStockMarketState(raw: unknown): StockMarketState {
+  if (!isRecord(raw) || typeof raw.symbol !== 'string') {
+    return stockMarketInitialState;
+  }
+  return {
+    symbol: raw.symbol,
+    loading: false
+  };
+}
+
+function hydrateExamplesState(raw: unknown): ExamplesState {
+  if (!isRecord(raw)) {
+    return {
+      todos: todosInitialState,
+      stocks: stockMarketInitialState
+    };
+  }
+  return {
+    todos: hydrateTodosState(raw.todos),
+    stocks: hydrateStockMarketState(raw.stocks)
+  };
+}
+
 export function hydratePreloadedState(
   storage: Storage = window.localStorage
 ): RootState {
@@ -90,13 +157,16 @@ export function hydratePreloadedState(
   return {
     auth: hydrateAuthState(persisted.auth),
     settings: hydrateSettingsState(persisted.settings),
-    notifications: notificationsInitialState
+    notifications: notificationsInitialState,
+    examples: hydrateExamplesState(persisted.examples)
   };
 }
 
 export interface CreateAppStoreOptions {
   preloadedState?: Partial<RootState>;
   storage?: Storage;
+  stockMarketService?: StockMarketService;
+  stockMarketDebounceMs?: number;
 }
 
 export function createAppStore(options: CreateAppStoreOptions = {}) {
@@ -106,18 +176,27 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
     auth: options.preloadedState?.auth ?? hydrated.auth,
     settings: options.preloadedState?.settings ?? hydrated.settings,
     notifications:
-      options.preloadedState?.notifications ?? hydrated.notifications
+      options.preloadedState?.notifications ?? hydrated.notifications,
+    examples: options.preloadedState?.examples ?? hydrated.examples
   };
 
-  const persistenceMiddleware = createPersistenceMiddleware(
-    new LocalStorageService(storage)
-  );
+  const localStorageService = new LocalStorageService(storage);
+  const persistenceMiddleware =
+    createPersistenceMiddleware(localStorageService);
+  const stockMarketMiddleware = createStockMarketMiddleware({
+    storage: localStorageService,
+    service: options.stockMarketService,
+    debounceMs: options.stockMarketDebounceMs ?? DEFAULT_STOCK_DEBOUNCE_MS
+  });
 
   return configureStore({
     reducer: rootReducer,
     preloadedState,
     middleware: (getDefaultMiddleware) =>
-      getDefaultMiddleware().prepend(persistenceMiddleware.middleware)
+      getDefaultMiddleware().prepend(
+        persistenceMiddleware.middleware,
+        stockMarketMiddleware.middleware
+      )
   });
 }
 

@@ -10,6 +10,10 @@ const FeatureListPage = lazy(
 );
 const SettingsPage = lazy(() => import('./features/settings/SettingsPage'));
 const ExamplesLayout = lazy(() => import('./features/examples/ExamplesLayout'));
+const TodosPage = lazy(() => import('./features/examples/todos/TodosPage'));
+const StockMarketPage = lazy(
+  () => import('./features/examples/stock-market/StockMarketPage')
+);
 const AuthenticatedPage = lazy(
   () => import('./features/examples/AuthenticatedPage')
 );
@@ -36,18 +40,8 @@ export function AppRoutes() {
 
         <Route path="/examples" element={<ExamplesLayout />}>
           <Route index element={<Navigate to="todos" replace />} />
-          <Route
-            path="todos"
-            element={
-              <ExamplePlaceholderPage titleKey="anms.examples.todos.example" />
-            }
-          />
-          <Route
-            path="stock-market"
-            element={
-              <ExamplePlaceholderPage titleKey="anms.examples.stocks.title" />
-            }
-          />
+          <Route path="todos" element={<TodosPage />} />
+          <Route path="stock-market" element={<StockMarketPage />} />
           <Route
             path="theming"
             element={

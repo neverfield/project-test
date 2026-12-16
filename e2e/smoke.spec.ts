@@ -136,4 +136,41 @@ test.describe('Production build smoke harness', () => {
     expect(persisted.settings).toContain('"elementsAnimations":false');
     expect(persisted.auth).toBe(JSON.stringify({ isAuthenticated: true }));
   });
+
+  test('runs /examples/todos CRUD and /examples/stock-market lookup with localStorage persistence', async ({
+    page
+  }) => {
+    await page.goto('/examples/todos');
+    await expect(page.getByTestId('todos-page')).toBeVisible();
+
+    const todoInput = page.getByPlaceholder('I am going to...');
+    await todoInput.fill('Run Playwright smoke');
+    await page.getByRole('button', { name: 'Add new todo' }).click();
+    await expect(page.getByTestId('todo-item')).toHaveCount(4);
+    await expect(page.getByTestId('todo-item').first()).toContainText(
+      'Run Playwright smoke'
+    );
+
+    await page.getByRole('button', { name: 'Remove done todos' }).click();
+    await expect(page.getByTestId('todo-item')).toHaveCount(3);
+
+    await page.reload();
+    await expect(page.getByTestId('todo-item')).toHaveCount(3);
+    await expect(page.getByTestId('todo-item').first()).toContainText(
+      'Run Playwright smoke'
+    );
+
+    await page.getByRole('tab', { name: 'Stocks' }).click();
+    await expect(page).toHaveURL(/\/examples\/stock-market$/);
+    await expect(page.getByTestId('stock-card')).toBeVisible();
+
+    const stockInput = page.getByTestId('stock-symbol-input');
+    await stockInput.fill('TSLA');
+    await expect(page.getByTestId('stock-title')).toContainText('TSLA');
+    await expect(page.getByTestId('stock-exchange')).toContainText('Nasdaq');
+
+    await page.reload();
+    await expect(page.getByTestId('stock-symbol-input')).toHaveValue('TSLA');
+    await expect(page.getByTestId('stock-title')).toContainText('TSLA');
+  });
 });
