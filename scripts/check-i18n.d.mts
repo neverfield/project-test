@@ -3,11 +3,6 @@ export declare const NAMESPACES: readonly {
   readonly name: string;
   readonly subdir: string;
 }[];
-export declare const LEGACY_EXAMPLES_FALLBACK_KEYS: ReadonlySet<string>;
-
-export interface I18nValidationOptions {
-  strict?: boolean;
-}
 
 export interface I18nValidationResult {
   ok: boolean;
@@ -17,6 +12,5 @@ export interface I18nValidationResult {
 }
 
 export declare function validateI18nDirectory(
-  baseDir: string,
-  options?: I18nValidationOptions
+  baseDir: string
 ): I18nValidationResult;

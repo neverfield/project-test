@@ -173,4 +173,59 @@ test.describe('Production build smoke harness', () => {
     await expect(page.getByTestId('stock-symbol-input')).toHaveValue('TSLA');
     await expect(page.getByTestId('stock-title')).toContainText('TSLA');
   });
+
+  test('runs /examples/crud, /examples/form, /examples/elements, and /examples/authenticated journeys', async ({
+    page
+  }) => {
+    await page.goto('/examples/crud');
+    await expect(page.getByTestId('crud-page')).toBeVisible();
+    await page.getByTestId('crud-add-button').click();
+    await page.getByTestId('crud-title-input').fill('Smoke Book');
+    await page.getByTestId('crud-author-input').fill('Smoke Author');
+    await page
+      .getByTestId('crud-description-input')
+      .fill('Added during Playwright smoke check');
+    await page.getByTestId('crud-save-button').click();
+    await expect(page.getByTestId('crud-selected-book')).toContainText(
+      'Smoke Book'
+    );
+
+    await page.reload();
+    await expect(page.getByTestId('crud-selected-book')).toContainText(
+      'Smoke Book'
+    );
+
+    await page.getByRole('tab', { name: 'Form' }).click();
+    await expect(page.getByTestId('form-page')).toBeVisible();
+    await page.getByTestId('form-username-input').fill('smokeuser');
+    await page.getByTestId('form-password-input').fill('secret');
+    await page.getByTestId('form-email-input').fill('smoke@example.com');
+    await page.getByTestId('form-birthday-input').fill('1990-01-01');
+    await page
+      .getByTestId('form-description-input')
+      .fill('Playwright smoke form persistence test');
+    await page.getByTestId('form-save-button').click();
+
+    await page.reload();
+    await expect(page.getByTestId('form-username-input')).toHaveValue(
+      'smokeuser'
+    );
+    await expect(page.getByTestId('form-email-input')).toHaveValue(
+      'smoke@example.com'
+    );
+
+    await page.getByRole('tab', { name: 'Elements' }).click();
+    await expect(page.getByTestId('elements-counter')).toContainText(
+      'Counter: 0'
+    );
+    await page.getByTestId('elements-counter-button').click();
+    await expect(page.getByTestId('elements-counter')).toContainText(
+      'Counter: 1'
+    );
+
+    await page.getByRole('button', { name: /sign in|login/i }).click();
+    await page.getByRole('tab', { name: 'Auth' }).click();
+    await expect(page).toHaveURL(/\/examples\/authenticated$/);
+    await expect(page.getByTestId('authenticated-page')).toBeVisible();
+  });
 });

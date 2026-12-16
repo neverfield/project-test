@@ -1,5 +1,17 @@
 import { createListenerMiddleware, isAnyOf } from '@reduxjs/toolkit';
 import {
+  BOOKS_STORAGE_KEY,
+  booksDeleteOne,
+  booksUpsertOne,
+  type BooksSliceRootState
+} from '../../features/examples/crud/booksSlice';
+import {
+  FORM_STORAGE_KEY,
+  formReset,
+  formUpdate,
+  type FormSliceRootState
+} from '../../features/examples/form/formSlice';
+import {
   TODOS_STORAGE_KEY,
   todosAdd,
   todosFilter,
@@ -13,6 +25,7 @@ import {
   authLogout,
   type AuthSliceState
 } from '../auth/authSlice';
+import { LocalStorageService } from '../local-storage/localStorageService';
 import {
   SETTINGS_STORAGE_KEY,
   changeAnimationsElements,
@@ -24,11 +37,12 @@ import {
   changeTheme,
   type SettingsSliceState
 } from '../settings/settingsSlice';
-import { LocalStorageService } from '../local-storage/localStorageService';
 
 type PersistedRootState = AuthSliceState &
   SettingsSliceState &
-  TodosSliceRootState;
+  TodosSliceRootState &
+  BooksSliceRootState &
+  FormSliceRootState;
 
 export function createPersistenceMiddleware(
   storage: LocalStorageService = new LocalStorageService()
@@ -64,6 +78,22 @@ export function createPersistenceMiddleware(
     effect: (_action, listenerApi) => {
       const state = listenerApi.getState() as PersistedRootState;
       storage.setItem(TODOS_STORAGE_KEY, state.examples.todos);
+    }
+  });
+
+  listenerMiddleware.startListening({
+    matcher: isAnyOf(booksUpsertOne, booksDeleteOne),
+    effect: (_action, listenerApi) => {
+      const state = listenerApi.getState() as PersistedRootState;
+      storage.setItem(BOOKS_STORAGE_KEY, state.examples.books);
+    }
+  });
+
+  listenerMiddleware.startListening({
+    matcher: isAnyOf(formUpdate, formReset),
+    effect: (_action, listenerApi) => {
+      const state = listenerApi.getState() as PersistedRootState;
+      storage.setItem(FORM_STORAGE_KEY, state.examples.form);
     }
   });
 

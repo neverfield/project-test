@@ -2,7 +2,6 @@ import { Box, CircularProgress } from '@mui/material';
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import { AuthGuard } from './core/auth/AuthGuard';
-import { ExamplePlaceholderPage } from './features/examples/ExamplePlaceholderPage';
 
 const AboutPage = lazy(() => import('./features/about/AboutPage'));
 const FeatureListPage = lazy(
@@ -13,6 +12,21 @@ const ExamplesLayout = lazy(() => import('./features/examples/ExamplesLayout'));
 const TodosPage = lazy(() => import('./features/examples/todos/TodosPage'));
 const StockMarketPage = lazy(
   () => import('./features/examples/stock-market/StockMarketPage')
+);
+const ThemingPage = lazy(
+  () => import('./features/examples/theming/ThemingPage')
+);
+const CrudPage = lazy(() => import('./features/examples/crud/CrudPage'));
+const SimpleStateManagementPage = lazy(
+  () =>
+    import('./features/examples/simple-state-management/SimpleStateManagementPage')
+);
+const FormPage = lazy(() => import('./features/examples/form/FormPage'));
+const NotificationsPage = lazy(
+  () => import('./features/examples/notifications/NotificationsPage')
+);
+const ElementsPage = lazy(
+  () => import('./features/examples/elements/ElementsPage')
 );
 const AuthenticatedPage = lazy(
   () => import('./features/examples/AuthenticatedPage')
@@ -42,48 +56,16 @@ export function AppRoutes() {
           <Route index element={<Navigate to="todos" replace />} />
           <Route path="todos" element={<TodosPage />} />
           <Route path="stock-market" element={<StockMarketPage />} />
-          <Route
-            path="theming"
-            element={
-              <ExamplePlaceholderPage titleKey="anms.examples.theming.parent.title" />
-            }
-          />
-          <Route
-            path="crud"
-            element={
-              <ExamplePlaceholderPage titleKey="anms.examples.crud.title" />
-            }
-          />
-          <Route
-            path="crud/:id"
-            element={
-              <ExamplePlaceholderPage titleKey="anms.examples.crud.title" />
-            }
-          />
+          <Route path="theming" element={<ThemingPage />} />
+          <Route path="crud" element={<CrudPage />} />
+          <Route path="crud/:id" element={<CrudPage />} />
           <Route
             path="simple-state-management"
-            element={
-              <ExamplePlaceholderPage titleKey="anms.examples.simple-state-management.title" />
-            }
+            element={<SimpleStateManagementPage />}
           />
-          <Route
-            path="form"
-            element={
-              <ExamplePlaceholderPage titleKey="anms.examples.form.title" />
-            }
-          />
-          <Route
-            path="notifications"
-            element={
-              <ExamplePlaceholderPage titleKey="anms.examples.notifications.title" />
-            }
-          />
-          <Route
-            path="elements"
-            element={
-              <ExamplePlaceholderPage titleKey="anms.examples.elements.title" />
-            }
-          />
+          <Route path="form" element={<FormPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="elements" element={<ElementsPage />} />
           <Route element={<AuthGuard />}>
             <Route path="authenticated" element={<AuthenticatedPage />} />
           </Route>

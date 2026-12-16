@@ -1,4 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import {
+  booksDeleteOne,
+  booksUpsertOne
+} from '../../features/examples/crud/booksSlice';
+import { formReset, formUpdate } from '../../features/examples/form/formSlice';
 import { authLogin, authLogout } from '../auth/authSlice';
 import {
   changeAutoNightMode,
@@ -88,6 +93,14 @@ describe('Redux store localStorage hydration and persistence', () => {
       'ANMS-EXAMPLES.STOCKS',
       JSON.stringify({ symbol: 42 })
     );
+    window.localStorage.setItem(
+      'ANMS-EXAMPLES.BOOKS',
+      JSON.stringify({ ids: 'not-array', entities: null })
+    );
+    window.localStorage.setItem(
+      'ANMS-EXAMPLES.FORM',
+      JSON.stringify({ form: 'not-an-object' })
+    );
 
     const store = createAppStore();
     expect(store.getState().settings.language).toBe('en');
@@ -97,6 +110,8 @@ describe('Redux store localStorage hydration and persistence', () => {
     expect(store.getState().examples.todos.items).toHaveLength(3);
     expect(store.getState().examples.todos.filter).toBe('ALL');
     expect(store.getState().examples.stocks.symbol).toBe('GOOGL');
+    expect(store.getState().examples.books.ids).toEqual(['123']);
+    expect(store.getState().examples.form.form.username).toBe('');
   });
 
   it('rehydrates ANMS-EXAMPLES.TODOS and ANMS-EXAMPLES.STOCKS from localStorage', () => {
@@ -121,5 +136,57 @@ describe('Redux store localStorage hydration and persistence', () => {
       symbol: 'AAPL',
       loading: false
     });
+  });
+
+  it('persists and rehydrates ANMS-EXAMPLES.BOOKS and ANMS-EXAMPLES.FORM across store boots', () => {
+    const store1 = createAppStore();
+    store1.dispatch(
+      booksUpsertOne({
+        book: {
+          id: 'book-2',
+          title: 'Designing React Apps',
+          author: 'Grace Hopper',
+          description: 'Component design handbook'
+        }
+      })
+    );
+    store1.dispatch(
+      formUpdate({
+        form: {
+          autosave: true,
+          username: 'grace',
+          password: 'my-secret-password',
+          email: 'grace@example.com',
+          description: 'Persisted reactive form description',
+          requestGift: true,
+          birthday: '1985-12-09T00:00:00.000Z',
+          rating: 9
+        }
+      })
+    );
+
+    const store2 = createAppStore();
+    expect(store2.getState().examples.books.ids).toEqual(['book-2', '123']);
+    expect(store2.getState().examples.books.entities['book-2']?.title).toBe(
+      'Designing React Apps'
+    );
+    expect(store2.getState().examples.form.form).toEqual({
+      autosave: true,
+      username: 'grace',
+      password: '******************',
+      email: 'grace@example.com',
+      description: 'Persisted reactive form description',
+      requestGift: true,
+      birthday: '1985-12-09',
+      rating: 9
+    });
+
+    store2.dispatch(booksDeleteOne({ id: 'book-2' }));
+    store2.dispatch(booksDeleteOne({ id: '123' }));
+    store2.dispatch(formReset());
+
+    const store3 = createAppStore();
+    expect(store3.getState().examples.books.ids).toEqual([]);
+    expect(store3.getState().examples.form.form.username).toBe('');
   });
 });

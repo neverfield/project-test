@@ -7,6 +7,7 @@ import { ThemeDirectionProvider } from '../../../core/i18n/ThemeDirectionProvide
 import { NotificationSnackbar } from '../../../core/notifications/NotificationSnackbar';
 import { createAppStore } from '../../../core/store/store';
 import { createTestI18n } from '../../../test/testI18n';
+import { examplesInitialState } from '../examplesReducer';
 import TodosPage from './TodosPage';
 import { todosInitialState, type TodosState } from './todosSlice';
 
@@ -24,8 +25,8 @@ describe('TodosPage', () => {
     const store = createAppStore({
       preloadedState: {
         examples: {
-          todos: todosState,
-          stocks: { symbol: 'GOOGL', loading: false }
+          ...examplesInitialState,
+          todos: todosState
         }
       }
     });

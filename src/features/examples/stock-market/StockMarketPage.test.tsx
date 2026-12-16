@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ThemeDirectionProvider } from '../../../core/i18n/ThemeDirectionProvider';
 import { createAppStore } from '../../../core/store/store';
 import { createTestI18n } from '../../../test/testI18n';
+import { examplesInitialState } from '../examplesReducer';
 import StockMarketPage from './StockMarketPage';
 import type { Stock, StockMarketService } from './stockMarketService';
 
@@ -23,7 +24,7 @@ describe('StockMarketPage', () => {
       preloadedState: options?.initialSymbol
         ? {
             examples: {
-              todos: { items: [], filter: 'ALL' },
+              ...examplesInitialState,
               stocks: { symbol: options.initialSymbol, loading: false }
             }
           }

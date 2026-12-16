@@ -1,8 +1,19 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import {
+  booksAdapter,
+  booksInitialState,
+  type Book,
+  type BooksState
+} from '../../features/examples/crud/booksSlice';
+import {
   examplesReducer,
   type ExamplesState
 } from '../../features/examples/examplesReducer';
+import {
+  defaultFormValues,
+  formInitialState,
+  type FormState
+} from '../../features/examples/form/formSlice';
 import {
   createStockMarketMiddleware,
   DEFAULT_STOCK_DEBOUNCE_MS
@@ -23,6 +34,7 @@ import {
   authReducer,
   type AuthState
 } from '../auth/authSlice';
+import { LocalStorageService } from '../local-storage/localStorageService';
 import {
   notificationsInitialState,
   notificationsReducer
@@ -36,7 +48,6 @@ import {
   isSupportedLanguage,
   type SettingsState
 } from '../settings/settingsTypes';
-import { LocalStorageService } from '../local-storage/localStorageService';
 import { createPersistenceMiddleware } from './persistenceMiddleware';
 
 export const rootReducer = combineReducers({
@@ -137,16 +148,99 @@ function hydrateStockMarketState(raw: unknown): StockMarketState {
   };
 }
 
+function isBookItem(value: unknown): value is Book {
+  return (
+    isRecord(value) &&
+    typeof value.id === 'string' &&
+    typeof value.title === 'string' &&
+    typeof value.author === 'string' &&
+    typeof value.description === 'string'
+  );
+}
+
+function hydrateBooksState(raw: unknown): BooksState {
+  if (!isRecord(raw) || !Array.isArray(raw.ids) || !isRecord(raw.entities)) {
+    return booksInitialState;
+  }
+
+  const validBooks: Book[] = [];
+  for (const id of raw.ids) {
+    if (typeof id !== 'string') {
+      continue;
+    }
+    const entity = raw.entities[id];
+    if (isBookItem(entity)) {
+      validBooks.push(entity);
+    }
+  }
+
+  return booksAdapter.setAll(booksAdapter.getInitialState(), validBooks);
+}
+
+function normalizeBirthday(value: unknown): string {
+  if (typeof value !== 'string') {
+    return '';
+  }
+  const isoDateMatch = /^(\d{4}-\d{2}-\d{2})/.exec(value);
+  return isoDateMatch?.[1] ?? value;
+}
+
+function hydrateFormState(raw: unknown): FormState {
+  if (!isRecord(raw) || !isRecord(raw.form)) {
+    return formInitialState;
+  }
+
+  const form = raw.form;
+  return {
+    form: {
+      autosave:
+        typeof form.autosave === 'boolean'
+          ? form.autosave
+          : defaultFormValues.autosave,
+      username:
+        typeof form.username === 'string'
+          ? form.username
+          : defaultFormValues.username,
+      password:
+        typeof form.password === 'string'
+          ? form.password
+          : defaultFormValues.password,
+      email:
+        typeof form.email === 'string' ? form.email : defaultFormValues.email,
+      description:
+        typeof form.description === 'string'
+          ? form.description
+          : defaultFormValues.description,
+      requestGift:
+        typeof form.requestGift === 'boolean'
+          ? form.requestGift
+          : defaultFormValues.requestGift,
+      birthday: normalizeBirthday(form.birthday),
+      rating:
+        typeof form.rating === 'number' &&
+        Number.isFinite(form.rating) &&
+        form.rating >= 0 &&
+        form.rating <= 10
+          ? form.rating
+          : defaultFormValues.rating
+    }
+  };
+}
+
 function hydrateExamplesState(raw: unknown): ExamplesState {
   if (!isRecord(raw)) {
     return {
       todos: todosInitialState,
-      stocks: stockMarketInitialState
+      stocks: stockMarketInitialState,
+      books: booksInitialState,
+      form: formInitialState
     };
   }
   return {
     todos: hydrateTodosState(raw.todos),
-    stocks: hydrateStockMarketState(raw.stocks)
+    stocks: hydrateStockMarketState(raw.stocks),
+    books: hydrateBooksState(raw.books),
+    form: hydrateFormState(raw.form)
   };
 }
 

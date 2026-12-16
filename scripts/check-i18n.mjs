@@ -19,57 +19,6 @@ export const NAMESPACES = [
   { name: 'examples', subdir: 'examples' }
 ];
 
-const LEGACY_EXAMPLES_FALLBACK_LOCALES = new Set([
-  'de',
-  'sk',
-  'fr',
-  'es',
-  'pt-br',
-  'zh-cn'
-]);
-
-/**
- * Pre-existing missing keys in 6 legacy Angular examples translation files
- * (elements & simple-state-management), which fall back to English until
- * those example surfaces are modernized in Milestone 5 (D-03).
- */
-export const LEGACY_EXAMPLES_FALLBACK_KEYS = new Set([
-  'anms.examples.menu.elements',
-  'anms.examples.menu.simple-state-management',
-  'anms.examples.elements.title',
-  'anms.examples.elements.counter',
-  'anms.examples.elements.text1',
-  'anms.examples.elements.text2',
-  'anms.examples.elements.text3',
-  'anms.examples.elements.text4',
-  'anms.examples.elements.text5',
-  'anms.examples.elements.text6',
-  'anms.examples.elements.text7',
-  'anms.examples.elements.text8',
-  'anms.examples.elements.text9',
-  'anms.examples.elements.text10',
-  'anms.examples.elements.text11',
-  'anms.examples.elements.text12',
-  'anms.examples.simple-state-management.title',
-  'anms.examples.simple-state-management.text1',
-  'anms.examples.simple-state-management.text2',
-  'anms.examples.simple-state-management.text3',
-  'anms.examples.simple-state-management.text4',
-  'anms.examples.simple-state-management.text5',
-  'anms.examples.simple-state-management.text6',
-  'anms.examples.simple-state-management.text7',
-  'anms.examples.simple-state-management.form.add.title',
-  'anms.examples.simple-state-management.form.add.submit',
-  'anms.examples.simple-state-management.form.edit.title',
-  'anms.examples.simple-state-management.form.edit.submit',
-  'anms.examples.simple-state-management.form.reset',
-  'anms.examples.simple-state-management.username',
-  'anms.examples.simple-state-management.name',
-  'anms.examples.simple-state-management.surname',
-  'anms.examples.simple-state-management.validator.required',
-  'anms.examples.simple-state-management.validator.minlength'
-]);
-
 function findDuplicateTopLevelKeys(rawText) {
   const seen = new Set();
   const duplicates = [];
@@ -125,8 +74,7 @@ function readLocaleFile(filePath) {
   return { data: parsed };
 }
 
-export function validateI18nDirectory(baseDir, options = {}) {
-  const { strict = false } = options;
+export function validateI18nDirectory(baseDir) {
   const errors = [];
   const warnings = [];
   let checkedFiles = 0;
@@ -168,25 +116,9 @@ export function validateI18nDirectory(baseDir, options = {}) {
       }
 
       const missingKeys = [...referenceKeys].filter((k) => !localeKeys.has(k));
-      const allowLegacyFallback =
-        !strict &&
-        namespace.name === 'examples' &&
-        LEGACY_EXAMPLES_FALLBACK_LOCALES.has(locale);
-
-      const unexpectedMissing = allowLegacyFallback
-        ? missingKeys.filter((k) => !LEGACY_EXAMPLES_FALLBACK_KEYS.has(k))
-        : missingKeys;
-
-      if (unexpectedMissing.length > 0) {
+      if (missingKeys.length > 0) {
         errors.push(
-          `[${namespace.name}/${locale}] Missing keys (${String(unexpectedMissing.length)}): ${unexpectedMissing.join(', ')}`
-        );
-      }
-
-      const legacyMissingCount = missingKeys.length - unexpectedMissing.length;
-      if (legacyMissingCount > 0) {
-        warnings.push(
-          `[${namespace.name}/${locale}] ${String(legacyMissingCount)} known legacy fallback keys (pending Milestone 5)`
+          `[${namespace.name}/${locale}] Missing keys (${String(missingKeys.length)}): ${missingKeys.join(', ')}`
         );
       }
     }
@@ -209,10 +141,9 @@ function isDirectExecution() {
 }
 
 if (isDirectExecution()) {
-  const strict = process.argv.includes('--strict');
   const scriptDir = path.dirname(fileURLToPath(import.meta.url));
   const defaultI18nDir = path.resolve(scriptDir, '../public/assets/i18n');
-  const result = validateI18nDirectory(defaultI18nDir, { strict });
+  const result = validateI18nDirectory(defaultI18nDir);
 
   for (const warning of result.warnings) {
     console.warn(`WARN: ${warning}`);

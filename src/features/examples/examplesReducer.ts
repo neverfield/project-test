@@ -1,5 +1,15 @@
 import { combineReducers } from '@reduxjs/toolkit';
 import {
+  booksInitialState,
+  booksReducer,
+  type BooksState
+} from './crud/booksSlice';
+import {
+  formInitialState,
+  formReducer,
+  type FormState
+} from './form/formSlice';
+import {
   stockMarketInitialState,
   stockMarketReducer,
   type StockMarketState
@@ -12,15 +22,21 @@ import {
 
 export const examplesReducer = combineReducers({
   todos: todosReducer,
-  stocks: stockMarketReducer
+  stocks: stockMarketReducer,
+  books: booksReducer,
+  form: formReducer
 });
 
 export interface ExamplesState {
   todos: TodosState;
   stocks: StockMarketState;
+  books: BooksState;
+  form: FormState;
 }
 
 export const examplesInitialState: ExamplesState = {
   todos: todosInitialState,
-  stocks: stockMarketInitialState
+  stocks: stockMarketInitialState,
+  books: booksInitialState,
+  form: formInitialState
 };

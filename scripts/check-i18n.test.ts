@@ -46,13 +46,14 @@ afterEach(() => {
 });
 
 describe('validateI18nDirectory', () => {
-  it('passes on the repository public/assets/i18n files', () => {
+  it('passes strict key parity with zero warnings on the repository public/assets/i18n files', () => {
     const repoI18nDir = path.resolve(process.cwd(), 'public/assets/i18n');
     const result = validateI18nDirectory(repoI18nDir);
 
     expect(result.ok).toBe(true);
     expect(result.checkedFiles).toBe(18);
     expect(result.errors).toEqual([]);
+    expect(result.warnings).toEqual([]);
   });
 
   it('fails when a locale is missing an expected key', () => {
