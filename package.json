@@ -18,15 +18,16 @@
     "start:prod": "npm run build:subpath && npm run server",
     "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
     "lint": "eslint .",
-    "format:test": "prettier --check \"src/**/*.{ts,tsx,css,json}\" \"e2e/**/*.ts\" \"scripts/**/*.{mjs,ts,mts}\" \"projects/server/**/*.js\" vite.config.ts vitest.config.ts playwright.config.ts eslint.config.js .github/workflows/ci.yml",
-    "format:write": "prettier --write \"src/**/*.{ts,tsx,css,json}\" \"e2e/**/*.ts\" \"scripts/**/*.{mjs,ts,mts}\" \"projects/server/**/*.js\" vite.config.ts vitest.config.ts playwright.config.ts eslint.config.js .github/workflows/ci.yml",
+    "format:test": "prettier --check \"src/**/*.{ts,tsx,css,json}\" \"e2e/**/*.ts\" \"scripts/**/*.{mjs,ts,mts}\" \"projects/server/**/*.{js,ts}\" vite.config.ts vitest.config.ts playwright.config.ts eslint.config.js .github/workflows/ci.yml",
+    "format:write": "prettier --write \"src/**/*.{ts,tsx,css,json}\" \"e2e/**/*.ts\" \"scripts/**/*.{mjs,ts,mts}\" \"projects/server/**/*.{js,ts}\" vite.config.ts vitest.config.ts playwright.config.ts eslint.config.js .github/workflows/ci.yml",
     "check:i18n": "node ./scripts/check-i18n.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test --project=smoke",
     "test:e2e:parity": "playwright test --project=parity",
-    "ci": "npm run format:test && npm run typecheck && npm run lint && npm run check:i18n && npm test && npm run build && npm run build:subpath && npm run test:e2e"
+    "test:e2e:all": "playwright test",
+    "ci": "npm run format:test && npm run typecheck && npm run lint && npm run check:i18n && npm test && npm run build && npm run build:subpath && npm run test:e2e && npm run test:e2e:parity"
   },
   "dependencies": {
     "@emotion/cache": "^11.14.0",

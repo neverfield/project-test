@@ -27,6 +27,8 @@
     "playwright.config.ts",
     "e2e/**/*.ts",
     "scripts/**/*.ts",
-    "scripts/**/*.d.mts"
+    "scripts/**/*.d.mts",
+    "projects/server/**/*.ts",
+    "projects/server/**/*.d.ts"
   ]
 }

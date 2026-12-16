@@ -31,6 +31,52 @@ test.describe('Production build smoke harness', () => {
     expect(pageErrors).toEqual([]);
   });
 
+  test('supports SPA history fallback on root and subpath deep links via Express static server', async ({
+    page,
+    request
+  }) => {
+    const pageErrors: Error[] = [];
+    page.on('pageerror', (error) => pageErrors.push(error));
+
+    const rootDeepRes = await page.goto('/examples/todos');
+    expect(rootDeepRes?.status()).toBe(200);
+    expect(rootDeepRes?.headers()['x-powered-by']).toBeUndefined();
+    expect(rootDeepRes?.headers()['cache-control']).toBe('no-cache');
+    await expect(page.getByTestId('todos-page')).toBeVisible();
+
+    const subpathDeepRes = await page.goto(`${SUBPATH}examples/todos`);
+    expect(subpathDeepRes?.status()).toBe(200);
+    expect(subpathDeepRes?.headers()['x-powered-by']).toBeUndefined();
+    await expect(page).toHaveURL(
+      /\/angular-ngrx-material-starter\/examples\/todos$/
+    );
+    await expect(page.getByTestId('todos-page')).toBeVisible();
+
+    const headRes = await request.head('/examples/todos', {
+      headers: { Accept: 'text/html' }
+    });
+    expect(headRes.status()).toBe(200);
+
+    const missingAssetRes = await request.get('/assets/does-not-exist.js');
+    expect(missingAssetRes.status()).toBe(404);
+
+    const missingSubpathAssetRes = await request.get(
+      `${SUBPATH}assets/does-not-exist.json`
+    );
+    expect(missingSubpathAssetRes.status()).toBe(404);
+
+    const faviconHref = await page
+      .locator('link[rel="icon"]')
+      .getAttribute('href');
+    expect(faviconHref).toBeTruthy();
+    if (faviconHref) {
+      const faviconRes = await request.get(faviconHref);
+      expect(faviconRes.status()).toBe(200);
+    }
+
+    expect(pageErrors).toEqual([]);
+  });
+
   test('serves i18n JSON assets at root and subpath', async ({ request }) => {
     const mainRes = await request.get('/assets/i18n/en.json');
     expect(mainRes.status()).toBe(200);

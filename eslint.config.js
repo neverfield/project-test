@@ -12,9 +12,7 @@ export default tseslint.config(
       'coverage/**',
       'playwright-report/**',
       'test-results/**',
-      'projects/angular-ngrx-material-starter/**',
-      'node_modules/**',
-      '.all-contributors-html.js'
+      'node_modules/**'
     ]
   },
   {
@@ -40,7 +38,8 @@ export default tseslint.config(
       'vitest.config.ts',
       'playwright.config.ts',
       'e2e/**/*.ts',
-      'scripts/**/*.ts'
+      'scripts/**/*.ts',
+      'projects/server/**/*.ts'
     ],
     extends: [js.configs.recommended, ...tseslint.configs.strictTypeChecked],
     languageOptions: {
