@@ -12,6 +12,7 @@ test.describe('Production build smoke harness', () => {
     await expect(
       page.getByRole('heading', { name: 'React Material Starter' })
     ).toBeVisible();
+    await expect(page.locator('[data-testid="app-shell"]')).toBeVisible();
     expect(pageErrors).toEqual([]);
   });
 
@@ -26,6 +27,7 @@ test.describe('Production build smoke harness', () => {
     await expect(
       page.getByRole('heading', { name: 'React Material Starter' })
     ).toBeVisible();
+    await expect(page.locator('[data-testid="app-shell"]')).toBeVisible();
     expect(pageErrors).toEqual([]);
   });
 
@@ -50,5 +52,38 @@ test.describe('Production build smoke harness', () => {
     const html = await page.content();
     expect(html).not.toContain('UA-53234284-5');
     expect(html).not.toContain('google-analytics.com');
+  });
+
+  test('persists ANMS-SETTINGS and ANMS-AUTH across reload and toggles RTL', async ({
+    page
+  }) => {
+    await page.goto('/settings');
+    await page.getByLabel(/color theme/i).click();
+    await page.getByRole('option', { name: /dark/i }).click();
+    await expect(page.locator('[data-theme]')).toHaveAttribute(
+      'data-theme',
+      'black-theme'
+    );
+
+    await page.getByLabel(/language/i).click();
+    await page.getByRole('option', { name: /עברית/i }).click();
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+
+    await page.getByRole('button', { name: 'התחברות' }).click();
+
+    await page.reload();
+    await expect(page.locator('[data-theme]')).toHaveAttribute(
+      'data-theme',
+      'black-theme'
+    );
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+
+    const persisted = await page.evaluate(() => ({
+      settings: window.localStorage.getItem('ANMS-SETTINGS'),
+      auth: window.localStorage.getItem('ANMS-AUTH')
+    }));
+    expect(persisted.settings).toContain('BLACK-THEME');
+    expect(persisted.settings).toContain('"he"');
+    expect(persisted.auth).toBe(JSON.stringify({ isAuthenticated: true }));
   });
 });

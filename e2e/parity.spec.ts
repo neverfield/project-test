@@ -14,22 +14,23 @@ const PUBLIC_ROUTES = [
   '/examples/elements'
 ] as const;
 
-const THEMES = [
-  'DEFAULT-THEME',
-  'LIGHT-THEME',
-  'BLACK-THEME',
-  'NATURE-THEME'
+const THEME_CASES = [
+  { value: 'DEFAULT-THEME', label: /blue/i },
+  { value: 'LIGHT-THEME', label: /light/i },
+  { value: 'BLACK-THEME', label: /dark/i },
+  { value: 'NATURE-THEME', label: /nature/i }
 ] as const;
 
-test.describe('Migration parity suite (red-first target for Milestones 2-5)', () => {
+test.describe('Migration parity suite (Milestones 2-5)', () => {
   test('redirects root / to /about and renders primary navigation', async ({
     page
   }) => {
     await page.goto('/');
     await expect(page).toHaveURL(/\/about$/);
-    await expect(page.getByRole('link', { name: /about/i })).toBeVisible();
-    await expect(page.getByRole('link', { name: /features/i })).toBeVisible();
-    await expect(page.getByRole('link', { name: /examples/i })).toBeVisible();
+    const nav = page.getByRole('navigation', { name: 'Primary navigation' });
+    await expect(nav.getByRole('link', { name: /about/i })).toBeVisible();
+    await expect(nav.getByRole('link', { name: /features/i })).toBeVisible();
+    await expect(nav.getByRole('link', { name: /examples/i })).toBeVisible();
   });
 
   for (const route of PUBLIC_ROUTES) {
@@ -60,16 +61,12 @@ test.describe('Migration parity suite (red-first target for Milestones 2-5)', ()
     page
   }) => {
     await page.goto('/settings');
-    for (const theme of THEMES) {
-      await page.getByLabel(/color theme/i).click();
-      await page
-        .getByRole('option', {
-          name: new RegExp(theme.replace('-THEME', ''), 'i')
-        })
-        .click();
+    for (const theme of THEME_CASES) {
+      await page.getByRole('combobox', { name: /color theme/i }).click();
+      await page.getByRole('option', { name: theme.label }).click();
       await expect(page.locator('[data-theme]')).toHaveAttribute(
         'data-theme',
-        theme.toLowerCase()
+        theme.value.toLowerCase()
       );
     }
 
@@ -84,11 +81,15 @@ test.describe('Migration parity suite (red-first target for Milestones 2-5)', ()
     page
   }) => {
     await page.goto('/settings');
-    await page.getByLabel(/language/i).click();
+    await page.getByRole('combobox', { name: /language/i }).click();
     await page.getByRole('option', { name: /hebrew|עברית/i }).click();
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
 
-    await page.getByLabel(/language/i).click();
+    await page.getByRole('combobox', { name: /שפה/i }).click();
+    await page.getByRole('option', { name: /اللغة العربية/i }).click();
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+
+    await page.getByRole('combobox', { name: /اللغة/i }).click();
     await page.getByRole('option', { name: /english/i }).click();
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
   });
