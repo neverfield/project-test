@@ -1,0 +1,81 @@
+{
+  "meta": {
+    "source": "angular-ngrx-material-starter@12.4.0",
+    "capturedFrom": "http://localhost:4000",
+    "schemaVersion": 1
+  },
+  "storage": {
+    "ANMS-AUTH": {
+      "isAuthenticated": true
+    },
+    "ANMS-SETTINGS": {
+      "language": "en",
+      "theme": "NATURE-THEME",
+      "autoNightMode": false,
+      "nightTheme": "BLACK-THEME",
+      "stickyHeader": false,
+      "pageAnimations": true,
+      "pageAnimationsDisabled": false,
+      "elementsAnimations": true,
+      "hour": 0,
+      "type": "[Settings] Change Sticky Header"
+    },
+    "ANMS-EXAMPLES.TODOS": {
+      "items": [
+        {
+          "id": "b56fb84e-23b2-45c5-a6c4-bdfdc8f167e9",
+          "name": "Verify React 19 parity",
+          "done": false
+        },
+        {
+          "id": "9a4de9b1-ba49-4f80-9670-75bb766514f1",
+          "name": "Open Todo list example",
+          "done": true
+        },
+        {
+          "id": "74d06f5b-c210-403f-8ce0-ccf79eabbbc1",
+          "name": "Check the other examples",
+          "done": false
+        },
+        {
+          "id": "ab3810ab-0a1d-445d-9e13-3b336220d645",
+          "name": "Use Angular ngRx Material Starter in your project",
+          "done": false
+        }
+      ],
+      "filter": "ALL"
+    },
+    "ANMS-EXAMPLES.STOCKS": {
+      "symbol": "NVDA"
+    },
+    "ANMS-EXAMPLES.BOOKS": {
+      "ids": ["463922d5-dc9e-4cee-8bcb-27e077dbc401", "123"],
+      "entities": {
+        "123": {
+          "id": "123",
+          "title": "Reactive Programming with Angular and ngrx",
+          "author": "Oren Farhi",
+          "description": "Learn to Harness the Power of Reactive Programming with RxJS and ngrx Extensions"
+        },
+        "463922d5-dc9e-4cee-8bcb-27e077dbc401": {
+          "id": "463922d5-dc9e-4cee-8bcb-27e077dbc401",
+          "title": "Designing Data-Intensive Applications",
+          "author": "Martin Kleppmann",
+          "description": "The big ideas behind reliable, scalable, and maintainable systems."
+        }
+      }
+    },
+    "ANMS-EXAMPLES.FORM": {
+      "form": {
+        "autosave": false,
+        "username": "migration_tester",
+        "password": "example-pass-123",
+        "email": "tester@example.com",
+        "description": "Golden fixture description with more than ten characters.",
+        "requestGift": true,
+        "birthday": "1995-05-15T00:00:00.000Z",
+        "rating": 0
+      }
+    }
+  }
+}

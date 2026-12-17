@@ -1,0 +1,15 @@
+{
+  "name": "e2e-sameness",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Standalone framework-agnostic Playwright sameness harness for Angular 12 to React 19 migration parity",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "capture:fixtures": "node scripts/capture-anms-fixtures.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
+  }
+}
