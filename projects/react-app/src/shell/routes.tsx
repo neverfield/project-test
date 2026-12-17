@@ -5,10 +5,15 @@ import { AuthGuard } from '../core/auth/AuthGuard';
 import { AboutPage } from '../features/about/AboutPage';
 import { ExamplesLayout } from '../features/examples/ExamplesLayout';
 import { AuthenticatedPage } from '../features/examples/authenticated/AuthenticatedPage';
+import { CrudPage } from '../features/examples/crud/CrudPage';
+import { ElementsPage } from '../features/examples/elements/ElementsPage';
+import { FormPage } from '../features/examples/form/FormPage';
 import { NotificationsPage } from '../features/examples/notifications/NotificationsPage';
+import { SimpleStateManagementPage } from '../features/examples/simple-state-management/SimpleStateManagementPage';
+import { StockMarketPage } from '../features/examples/stock-market/StockMarketPage';
+import { ThemingPage } from '../features/examples/theming/ThemingPage';
 import { TodosPage } from '../features/examples/todos/TodosPage';
 import { FeatureListPage } from '../features/feature-list/FeatureListPage';
-import { ShellRoutePlaceholder } from '../features/placeholders/ShellRoutePlaceholder';
 import { SettingsPage } from '../features/settings/SettingsPage';
 import { AppShell } from './AppShell';
 
@@ -53,44 +58,32 @@ export const appRoutes: RouteObject[] = [
           {
             path: 'stock-market',
             handle: { titleKey: 'anms.examples.menu.stocks' },
-            element: (
-              <ShellRoutePlaceholder titleKey="anms.examples.stocks.title" />
-            )
+            element: <StockMarketPage />
           },
           {
             path: 'theming',
             handle: { titleKey: 'anms.examples.menu.theming' },
-            element: (
-              <ShellRoutePlaceholder titleKey="anms.examples.theming.parent.title" />
-            )
+            element: <ThemingPage />
           },
           {
             path: 'crud',
             handle: { titleKey: 'anms.examples.menu.crud' },
-            element: (
-              <ShellRoutePlaceholder titleKey="anms.examples.crud.title" />
-            )
+            element: <CrudPage />
           },
           {
             path: 'crud/:id',
             handle: { titleKey: 'anms.examples.menu.crud' },
-            element: (
-              <ShellRoutePlaceholder titleKey="anms.examples.crud.title" />
-            )
+            element: <CrudPage />
           },
           {
             path: 'simple-state-management',
             handle: { titleKey: 'anms.examples.menu.simple-state-management' },
-            element: (
-              <ShellRoutePlaceholder titleKey="anms.examples.simple-state-management.title" />
-            )
+            element: <SimpleStateManagementPage />
           },
           {
             path: 'form',
             handle: { titleKey: 'anms.examples.menu.form' },
-            element: (
-              <ShellRoutePlaceholder titleKey="anms.examples.form.title" />
-            )
+            element: <FormPage />
           },
           {
             path: 'notifications',
@@ -100,9 +93,7 @@ export const appRoutes: RouteObject[] = [
           {
             path: 'elements',
             handle: { titleKey: 'anms.examples.menu.elements' },
-            element: (
-              <ShellRoutePlaceholder titleKey="anms.examples.elements.title" />
-            )
+            element: <ElementsPage />
           },
           {
             path: 'authenticated',
