@@ -1,0 +1,113 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  angular-baseline:
+    name: Angular 12 baseline
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NODE_OPTIONS: --openssl-legacy-provider
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check formatting
+        run: npm run format:test
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Run Karma unit tests
+        run: |
+          CHROME_BIN="$(command -v google-chrome || command -v chromium-browser || command -v chromium)" \
+            npx ng test --configuration=test --browsers ChromeHeadless --watch=false
+
+      - name: Build production bundle
+        run: npm run build:prod
+
+  playwright-sameness:
+    name: Playwright sameness suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            e2e-sameness/package-lock.json
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Build Angular 12 production bundle
+        env:
+          NODE_OPTIONS: --openssl-legacy-provider
+        run: npm run build:prod
+
+      - name: Install Playwright harness dependencies
+        working-directory: e2e-sameness
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        working-directory: e2e-sameness
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright sameness suite against served Angular 12 build
+        run: |
+          set -euo pipefail
+          npm run server &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:4000/ >/dev/null; then
+              break
+            fi
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then
+              echo "Express server exited unexpectedly" >&2
+              exit 1
+            fi
+            sleep 1
+          done
+          curl -sf http://localhost:4000/ >/dev/null
+
+          cd e2e-sameness
+          BASE_URL=http://localhost:4000 npx playwright test
+
+      - name: Upload Playwright failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-sameness-results
+          path: e2e-sameness/test-results/
+          retention-days: 7
+          if-no-files-found: ignore
