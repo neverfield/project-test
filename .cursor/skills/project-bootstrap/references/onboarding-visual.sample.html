@@ -1,0 +1,64 @@
+<div id="bootstrap-step-2" class="vis-section-stack">
+  <style>
+    #bootstrap-step-2 { container-type: inline-size; }
+    #bootstrap-step-2 .pb-safety { color: var(--foreground); }
+    #bootstrap-step-2 .pb-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 0.78fr); gap: 8px; }
+    #bootstrap-step-2 .pb-step { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    #bootstrap-step-2 .pb-head { display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: start; gap: 6px; min-width: 0; }
+    #bootstrap-step-2 .pb-title { min-width: 0; }
+    #bootstrap-step-2 .pb-desc { min-width: 0; }
+    #bootstrap-step-2 .pb-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 999px; border: 1px solid var(--border); background: var(--muted); color: var(--muted-foreground); flex: 0 0 auto; }
+    #bootstrap-step-2 .pb-active .pb-num { border-color: var(--foreground); background: var(--card); color: var(--foreground); }
+    #bootstrap-step-2 .pb-done { border-color: var(--muted-foreground); }
+    #bootstrap-step-2 .pb-done .pb-num { border-color: var(--foreground); background: var(--foreground); color: var(--card); }
+    #bootstrap-step-2 .pb-done .pb-who { border-color: var(--foreground); color: var(--foreground); }
+    #bootstrap-step-2 .pb-skipped { border-style: dashed; background: transparent; }
+    #bootstrap-step-2 .pb-skipped .pb-title { color: var(--muted-foreground); }
+    #bootstrap-step-2 .pb-skipped .pb-who { border-style: dashed; color: var(--muted-foreground); }
+    #bootstrap-step-2 .pb-who { margin-top: auto; margin-left: auto; white-space: nowrap; align-self: flex-end; }
+    #bootstrap-step-2 .pb-then { border: 1px dashed var(--border); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; justify-content: center; min-width: 0; }
+    #bootstrap-step-2 .pb-found { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+    @container (max-width: 560px) {
+      #bootstrap-step-2 .pb-flow { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+      #bootstrap-step-2 .pb-step { flex-direction: row; align-items: center; gap: 8px; padding: 8px 10px; }
+      #bootstrap-step-2 .pb-head { display: inline-flex; align-items: center; gap: 6px; flex: 0 1 auto; }
+      #bootstrap-step-2 .pb-desc { flex: 1 1 auto; }
+      #bootstrap-step-2 .pb-who { margin-top: 0; margin-left: auto; align-self: center; flex: 0 0 auto; }
+      #bootstrap-step-2 .pb-then { padding: 6px 10px; flex-direction: row; justify-content: flex-start; align-items: center; gap: 6px; }
+    }
+  </style>
+  <div class="vis-column" role="region" aria-label="Project setup progress">
+    <div class="vis-chart-meta">
+      <div class="vis-chart-meta-copy">
+        <h3>Setting up your project</h3>
+        <span class="pb-safety">Nothing in your code changes until you approve the plan in step 3.</span>
+      </div>
+    </div>
+    <div class="pb-flow">
+      <div class="vis-card pb-step pb-done">
+        <div class="pb-head"><span class="pb-num vis-text-small" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2 4.8 8.5 9.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" /></svg></span><span class="pb-title">Tell me the goal</span></div>
+        <div class="pb-desc vis-text-small">Upgrade · just you</div>
+        <span class="vis-badge pb-who">Done</span>
+      </div>
+      <div class="vis-card vis-category-surface vis-blue pb-step pb-active" aria-current="step">
+        <div class="pb-head"><span class="pb-num vis-text-small">2</span><span class="pb-title">Research &amp; quick checks</span></div>
+        <div class="pb-desc vis-text-small">I read code and docs, read-only</div>
+        <span class="vis-badge pb-who">Agent · now</span>
+      </div>
+      <div class="vis-card pb-step">
+        <div class="pb-head"><span class="pb-num vis-text-small">3</span><span class="pb-title">Review the plan</span></div>
+        <div class="pb-desc vis-text-small vis-text-muted">Approve, change, or stop</div>
+        <span class="vis-badge pb-who">You</span>
+      </div>
+      <div class="pb-then">
+        <div class="vis-text-small vis-text-muted">Then</div>
+        <div class="vis-text-small vis-text-muted">Agents work the tasks you approved</div>
+      </div>
+    </div>
+    <div class="pb-found vis-text-small">
+      <span class="vis-text-muted">Found in this project:</span>
+      <span class="vis-badge">repo org/service</span>
+      <span class="vis-badge">cloud workspace default</span>
+    </div>
+  </div>
+</div>
