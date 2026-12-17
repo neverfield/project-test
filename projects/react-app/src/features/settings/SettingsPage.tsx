@@ -49,9 +49,13 @@ export function SettingsPage() {
   };
 
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
+    <Container maxWidth="lg" sx={{ py: 3 }}>
       <RtlBox sx={{ mb: 4 }}>
-        <Typography variant="h4" component="h1" sx={{ fontWeight: 400 }}>
+        <Typography
+          variant="h4"
+          component="h1"
+          sx={{ fontWeight: 400, textTransform: 'uppercase' }}
+        >
           {t('anms.settings.title')}
         </Typography>
       </RtlBox>
@@ -68,6 +72,7 @@ export function SettingsPage() {
             </Typography>
 
             <Box
+              className="icon-form-field"
               sx={{
                 display: 'flex',
                 alignItems: 'center',
@@ -85,7 +90,7 @@ export function SettingsPage() {
               >
                 <FontAwesomeIcon icon={faLanguage} size="lg" />
               </Box>
-              <FormControl variant="standard" sx={{ minWidth: 220 }}>
+              <FormControl variant="standard" sx={{ minWidth: 220, flex: 1 }}>
                 <InputLabel id="settings-language-label">
                   {t('anms.settings.general.placeholder')}
                 </InputLabel>
@@ -95,17 +100,33 @@ export function SettingsPage() {
                   value={settings.language}
                   onChange={handleLanguageChange}
                   name="language"
+                  MenuProps={{ transitionDuration: 0 }}
                 >
-                  {LANGUAGE_OPTIONS.map((lang) => (
-                    <MenuItem key={lang.value} value={lang.value}>
-                      {lang.label}
-                    </MenuItem>
-                  ))}
+                  {LANGUAGE_OPTIONS.map((lang) => {
+                    const translatedTitle = t(
+                      `anms.settings.general.language.${lang.value}`,
+                      { defaultValue: lang.label }
+                    );
+                    return (
+                      <MenuItem
+                        key={lang.value}
+                        value={lang.value}
+                        title={
+                          translatedTitle !== lang.label
+                            ? translatedTitle
+                            : undefined
+                        }
+                      >
+                        {lang.label}
+                      </MenuItem>
+                    );
+                  })}
                 </Select>
               </FormControl>
             </Box>
 
             <Box
+              className="icon-form-field"
               sx={{
                 display: 'flex',
                 alignItems: 'center',
@@ -154,6 +175,7 @@ export function SettingsPage() {
             </Typography>
 
             <Box
+              className="icon-form-field"
               sx={{
                 display: 'flex',
                 alignItems: 'center',
@@ -171,7 +193,7 @@ export function SettingsPage() {
               >
                 <FontAwesomeIcon icon={faPaintBrush} size="lg" />
               </Box>
-              <FormControl variant="standard" sx={{ minWidth: 220 }}>
+              <FormControl variant="standard" sx={{ minWidth: 220, flex: 1 }}>
                 <InputLabel id="settings-theme-label">
                   {t('anms.settings.themes.placeholder')}
                 </InputLabel>
@@ -181,6 +203,7 @@ export function SettingsPage() {
                   value={settings.theme}
                   onChange={handleThemeChange}
                   name="themes"
+                  MenuProps={{ transitionDuration: 0 }}
                 >
                   {THEME_OPTIONS.map((themeOption) => (
                     <MenuItem key={themeOption.value} value={themeOption.value}>
@@ -192,6 +215,7 @@ export function SettingsPage() {
             </Box>
 
             <Box
+              className="icon-form-field"
               sx={{
                 display: 'flex',
                 alignItems: 'center',
@@ -236,6 +260,7 @@ export function SettingsPage() {
             </Typography>
 
             <Box
+              className="icon-form-field"
               sx={{
                 display: 'flex',
                 alignItems: 'center',
@@ -289,6 +314,7 @@ export function SettingsPage() {
             </Box>
 
             <Box
+              className="icon-form-field"
               sx={{
                 display: 'flex',
                 alignItems: 'center',

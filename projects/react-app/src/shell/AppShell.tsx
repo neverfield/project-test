@@ -32,7 +32,14 @@ import Typography from '@mui/material/Typography';
 import { useTheme } from '@mui/material/styles';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, NavLink, Outlet, useMatches, useNavigate } from 'react-router';
+import {
+  Link,
+  NavLink,
+  Outlet,
+  useLocation,
+  useMatches,
+  useNavigate
+} from 'react-router';
 
 import { isIEorEdgeOrSafari } from '../core/animations/animations';
 import {
@@ -114,6 +121,7 @@ function hasPersistedHour(): boolean {
 
 export function AppShell() {
   const dispatch = useAppDispatch();
+  const location = useLocation();
   const navigate = useNavigate();
   const theme = useTheme();
   const { t } = useTranslation();
@@ -193,7 +201,11 @@ export function AppShell() {
         position={stickyHeader ? 'fixed' : 'static'}
         elevation={stickyHeader ? 4 : 0}
         color="primary"
-        sx={{ zIndex: (muiTheme) => muiTheme.zIndex.drawer + 1 }}
+        enableColorOnDark
+        sx={{
+          zIndex: (muiTheme) => muiTheme.zIndex.drawer + 1,
+          backgroundImage: 'none'
+        }}
       >
         <Toolbar sx={{ gap: 1 }}>
           <IconButton
@@ -252,25 +264,30 @@ export function AppShell() {
               mr: 1
             }}
           >
-            {NAVIGATION.map((item) => (
-              <Button
-                key={item.link}
-                component={NavLink}
-                to={item.link}
-                color="inherit"
-                className="nav-button"
-                sx={{
-                  textTransform: 'none',
-                  fontWeight: 500,
-                  '&.active': {
-                    color: theme.palette.secondary.contrastText,
-                    backgroundColor: theme.palette.secondary.main
-                  }
-                }}
-              >
-                {t(item.labelKey)}
-              </Button>
-            ))}
+            {NAVIGATION.map((item) => {
+              const isActive =
+                location.pathname === item.link ||
+                location.pathname.startsWith(`${item.link}/`);
+              return (
+                <Button
+                  key={item.link}
+                  type="button"
+                  onClick={() => void navigate(item.link)}
+                  color="inherit"
+                  className={isActive ? 'nav-button active' : 'nav-button'}
+                  sx={{
+                    textTransform: 'none',
+                    fontWeight: 500,
+                    '&.active': {
+                      color: theme.palette.secondary.contrastText,
+                      backgroundColor: theme.palette.secondary.main
+                    }
+                  }}
+                >
+                  {t(item.labelKey)}
+                </Button>
+              );
+            })}
           </Box>
 
           {!isAuthenticated ? (
@@ -315,8 +332,8 @@ export function AppShell() {
           )}
 
           <IconButton
-            component={Link}
-            to="/settings"
+            type="button"
+            onClick={() => void navigate('/settings')}
             color="inherit"
             aria-label={t('anms.menu.settings')}
             sx={{ display: { xs: 'none', sm: 'inline-flex' } }}
@@ -344,6 +361,7 @@ export function AppShell() {
             size="small"
             variant="standard"
             disableUnderline
+            MenuProps={{ transitionDuration: 0 }}
             inputProps={{
               'aria-label': t('anms.settings.general.placeholder')
             }}

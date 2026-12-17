@@ -4,12 +4,21 @@ import type { PayloadAction } from '@reduxjs/toolkit';
 export type NotificationSeverity =
   'default' | 'info' | 'success' | 'warn' | 'error';
 
+export type NotificationAction = {
+  type: 'UNDO_TODO_TOGGLE';
+  todoId: string;
+  todoName: string;
+  revertedDone: boolean;
+};
+
 export interface NotificationMessage {
   id: number;
   message: string;
   severity: NotificationSeverity;
   duration: number;
   panelClass: string;
+  actionLabel?: string;
+  action?: NotificationAction;
 }
 
 export interface NotificationsState {
@@ -67,17 +76,24 @@ const notificationsSlice = createSlice({
   reducers: {
     showNotification(
       state,
-      action: PayloadAction<{ message: string; severity: NotificationSeverity }>
+      action: PayloadAction<{
+        message: string;
+        severity: NotificationSeverity;
+        duration?: number;
+        panelClass?: string;
+        actionLabel?: string;
+        action?: NotificationAction;
+      }>
     ) {
-      const { duration, panelClass } = getNotificationConfig(
-        action.payload.severity
-      );
+      const defaults = getNotificationConfig(action.payload.severity);
       state.current = {
         id: state.nextId,
         message: action.payload.message,
         severity: action.payload.severity,
-        duration,
-        panelClass
+        duration: action.payload.duration ?? defaults.duration,
+        panelClass: action.payload.panelClass ?? defaults.panelClass,
+        actionLabel: action.payload.actionLabel,
+        action: action.payload.action
       };
       state.nextId += 1;
     },

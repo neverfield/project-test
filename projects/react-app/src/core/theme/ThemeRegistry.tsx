@@ -1,4 +1,5 @@
 import CssBaseline from '@mui/material/CssBaseline';
+import GlobalStyles from '@mui/material/GlobalStyles';
 import { ThemeProvider } from '@mui/material/styles';
 import { useEffect, useMemo } from 'react';
 import type { ReactNode } from 'react';
@@ -42,6 +43,14 @@ export function ThemeRegistry({ children }: ThemeRegistryProps) {
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
+      <GlobalStyles
+        styles={{
+          code: {
+            color: theme.palette.getContrastText(theme.palette.secondary.light),
+            backgroundColor: theme.palette.secondary.light
+          }
+        }}
+      />
       <div
         className={`theme-wrapper ${effectiveTheme}`}
         data-theme={effectiveTheme}

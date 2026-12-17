@@ -6,6 +6,20 @@ import {
 } from '@reduxjs/toolkit';
 
 import {
+  TODOS_KEY,
+  addTodo,
+  createInitialTodosState,
+  filterTodos,
+  removeDoneTodos,
+  todosReducer,
+  toggleTodo
+} from '../../features/examples/todos/todosSlice';
+import type {
+  Todo,
+  TodosFilter,
+  TodosState
+} from '../../features/examples/todos/todosSlice';
+import {
   AUTH_KEY,
   authLogin,
   authLogout,
@@ -37,16 +51,36 @@ import {
 } from '../settings/settingsSlice';
 import type { SettingsState } from '../settings/settingsSlice';
 
+const examplesReducer = combineReducers({
+  todos: todosReducer
+});
+
 const rootReducer = combineReducers({
   auth: authReducer,
   settings: settingsReducer,
-  notifications: notificationsReducer
+  notifications: notificationsReducer,
+  examples: examplesReducer
 });
 
 export type RootState = ReturnType<typeof rootReducer>;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isTodosFilter(value: unknown): value is TodosFilter {
+  return value === 'ALL' || value === 'DONE' || value === 'ACTIVE';
+}
+
+function isTodo(value: unknown): value is Todo {
+  if (!isRecord(value)) {
+    return false;
+  }
+  return (
+    typeof value.id === 'string' &&
+    typeof value.name === 'string' &&
+    typeof value.done === 'boolean'
+  );
 }
 
 export function loadHydratedCoreState(): Partial<RootState> {
@@ -97,6 +131,23 @@ export function loadHydratedCoreState(): Partial<RootState> {
     };
   }
 
+  if (isRecord(hydrated.examples) && isRecord(hydrated.examples.todos)) {
+    const todosData = hydrated.examples.todos;
+    const defaults = createInitialTodosState();
+    const items = Array.isArray(todosData.items)
+      ? todosData.items.filter(isTodo)
+      : defaults.items;
+    const filter = isTodosFilter(todosData.filter)
+      ? todosData.filter
+      : defaults.filter;
+    result.examples = {
+      todos: {
+        items,
+        filter
+      }
+    };
+  }
+
   return result;
 }
 
@@ -134,6 +185,14 @@ function createPersistenceMiddleware() {
   });
 
   listenerMiddleware.startListening({
+    matcher: isAnyOf(addTodo, toggleTodo, removeDoneTodos, filterTodos),
+    effect: (_action, listenerApi) => {
+      const state = listenerApi.getState() as RootState;
+      localStorageService.setItem(TODOS_KEY, state.examples.todos);
+    }
+  });
+
+  listenerMiddleware.startListening({
     actionCreator: changeLanguage,
     effect: (action) => {
       void i18n.changeLanguage(action.payload.language);
@@ -147,8 +206,12 @@ export function createAppStore(preloadedState?: {
   auth?: Partial<AuthState>;
   settings?: Partial<SettingsState>;
   notifications?: Partial<NotificationsState>;
+  examples?: {
+    todos?: Partial<TodosState>;
+  };
 }) {
   const hydrated = preloadedState ? {} : loadHydratedCoreState();
+  const defaultTodos = createInitialTodosState();
   const mergedPreloadedState: RootState = {
     auth: {
       ...initialAuthState,
@@ -163,6 +226,13 @@ export function createAppStore(preloadedState?: {
     notifications: {
       ...initialNotificationsState,
       ...preloadedState?.notifications
+    },
+    examples: {
+      todos: {
+        ...defaultTodos,
+        ...hydrated.examples?.todos,
+        ...preloadedState?.examples?.todos
+      }
     }
   };
 

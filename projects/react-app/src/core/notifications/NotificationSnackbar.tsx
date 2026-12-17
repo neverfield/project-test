@@ -1,13 +1,20 @@
+import Button from '@mui/material/Button';
 import Snackbar from '@mui/material/Snackbar';
 import SnackbarContent from '@mui/material/SnackbarContent';
 import { useTheme } from '@mui/material/styles';
 import type { Theme } from '@mui/material/styles';
+import { useTranslation } from 'react-i18next';
 
+import { toggleTodo } from '../../features/examples/todos/todosSlice';
 import {
   dismissNotification,
-  selectCurrentNotification
+  selectCurrentNotification,
+  showNotification
 } from './notificationsSlice';
-import type { NotificationSeverity } from './notificationsSlice';
+import type {
+  NotificationAction,
+  NotificationSeverity
+} from './notificationsSlice';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 
 function getSeverityColors(
@@ -53,12 +60,50 @@ export function NotificationSnackbar() {
   const dispatch = useAppDispatch();
   const notification = useAppSelector(selectCurrentNotification);
   const theme = useTheme();
+  const { t } = useTranslation();
 
   if (!notification) {
     return null;
   }
 
   const colors = getSeverityColors(notification.severity, theme);
+
+  const handleNotificationAction = (action: NotificationAction) => {
+    switch (action.type) {
+      case 'UNDO_TODO_TOGGLE': {
+        dispatch(toggleTodo({ id: action.todoId }));
+        const newStatus = t(
+          `anms.examples.todos.filter.${action.revertedDone ? 'done' : 'active'}`
+        );
+        const undo = t('anms.examples.todos.undo');
+        const toggledMessage = t('anms.examples.todos.toggle.notification', {
+          name: action.todoName
+        });
+        dispatch(
+          showNotification({
+            message: `${toggledMessage} ${newStatus}`,
+            severity: 'default',
+            duration: 2500,
+            panelClass: 'todos-notification-overlay',
+            actionLabel: undo,
+            action: {
+              type: 'UNDO_TODO_TOGGLE',
+              todoId: action.todoId,
+              todoName: action.todoName,
+              revertedDone: !action.revertedDone
+            }
+          })
+        );
+        return;
+      }
+      default: {
+        const exhaustiveCheck: never = action.type;
+        throw new Error(
+          `Unhandled notification action: ${String(exhaustiveCheck)}`
+        );
+      }
+    }
+  };
 
   return (
     <Snackbar
@@ -77,6 +122,27 @@ export function NotificationSnackbar() {
         className={notification.panelClass}
         message={notification.message}
         role="status"
+        action={
+          notification.actionLabel && notification.action ? (
+            <Button
+              size="small"
+              variant="contained"
+              color="secondary"
+              onClick={() => {
+                if (notification.action) {
+                  handleNotificationAction(notification.action);
+                }
+              }}
+              sx={{
+                borderRadius: '2px',
+                fontWeight: 500,
+                boxShadow: 'none'
+              }}
+            >
+              {notification.actionLabel}
+            </Button>
+          ) : undefined
+        }
         sx={{
           backgroundColor: colors.backgroundColor,
           color: colors.color,
