@@ -15,13 +15,15 @@ describe('AppShell integration', () => {
 
     render(<App store={store} router={router} />);
 
-    expect(screen.getByRole('link', { name: 'About' })).toBeInTheDocument();
+    const header = screen.getByRole('banner');
+    expect(within(header).getByRole('button', { name: 'About' })).toBeVisible();
     expect(
-      screen.getAllByRole('link', { name: 'Features' }).length
-    ).toBeGreaterThan(0);
+      within(header).getByRole('button', { name: 'Features' })
+    ).toBeVisible();
     expect(
-      screen.getAllByRole('link', { name: 'Examples' }).length
-    ).toBeGreaterThan(0);
+      within(header).getByRole('button', { name: 'Examples' })
+    ).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Features' })).toBeInTheDocument();
 
     await waitFor(() => {
       expect(document.title).toBe('About - Angular Ngrx Material Starter');
